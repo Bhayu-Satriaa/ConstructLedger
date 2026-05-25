@@ -12,6 +12,8 @@ class Transaction extends Model
         'description',
         'note_image',
         'date',
+        'ocr_data',
+        'ocr_processed_at',
     ];
 
     protected function casts(): array
@@ -19,6 +21,23 @@ class Transaction extends Model
         return [
             'date' => 'date',
             'amount' => 'decimal:2',
+            'ocr_data' => 'array',
+            'ocr_processed_at' => 'datetime',
         ];
+    }
+
+    public function isOcrProcessed(): bool
+    {
+        return $this->ocr_processed_at !== null;
+    }
+
+    public function ocrSucceeded(): bool
+    {
+        return $this->isOcrProcessed() && $this->ocr_data !== null;
+    }
+
+    public function ocrFailed(): bool
+    {
+        return $this->isOcrProcessed() && $this->ocr_data === null;
     }
 }
